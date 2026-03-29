@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>What They Made of Me — Sathwika Karampuri</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=EB+Garamond:ital,wght@0,400;1,400&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #0d0d0d;
+    --parchment: #f5f0e8;
+    --gold: #c9a84c;
+    --ember: #c44b2b;
+    --ash: #6b6560;
+    --smoke: #2a2520;
+    --page: #faf7f2;
+    --shadow: rgba(0,0,0,0.18);
+  }
+
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #root { min-height: 100vh; }
+
+  ::selection { background: rgba(201,168,76,0.3); }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--ink); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  .nav-pills {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 3rem;
+  }
+
+  .nav-pill {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #6b6560;
+    padding: 0.35rem 0.75rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-radius: 0;
+    white-space: nowrap;
+  }
+
+  .nav-pill.active {
+    background: rgba(201,168,76,0.15);
+    border-color: rgba(201,168,76,0.5);
+    color: #c9a84c;
+  }
+
+  .poem-line {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1.08rem;
+    line-height: 1.9;
+    color: #c8bfb4;
+    font-style: italic;
+    padding-left: 1.2rem;
+  }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 85;
+    backdrop-filter: blur(2px);
+  }
+
+  .sidebar-overlay.visible { display: block; }
+
+  .main-content {
+    flex: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 5rem 2rem 6rem;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  @media (max-width: 600px) {
+    .main-content {
+      padding: 5rem 1.1rem 5rem;
+    }
+    .nav-pills {
+      gap: 0.3rem;
+      margin-bottom: 2rem;
+    }
+    .nav-pill {
+      font-size: 0.72rem;
+      padding: 0.3rem 0.55rem;
+      letter-spacing: 0.04em;
+    }
+    .poem-line {
+      font-size: 1rem;
+      padding-left: 0.6rem;
+      line-height: 1.85;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .nav-pill {
+      font-size: 0.68rem;
+      padding: 0.28rem 0.45rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const { useState, useEffect, useRef, useCallback } = React;
+
+const BOOK = {
+  title: "What They Made of Me",
+  author: "Sathwika Karampuri",
+  dedication: {
+    lines: [
+      "for everyone who has ever disappeared quietly —",
+      "",
+      "who smiled through the hollowing,",
+      "who shrank to fit rooms",
+      "that were never built for them,",
+      "who gave and gave",
+      "until giving was the only self they had left.",
+      "",
+      "this book knows your name.",
+      "even if the world never thought to ask it.",
+      "",
+      "you were always in there.",
+      "this is for the part that remains."
+    ]
+  },
+  opening: {
+    label: "— an opening —",
+    title: "What They Made of Me",
+    lines: [
+      "I did not arrive like this.",
+      "",
+      "Somewhere, once,",
+      "there was a child",
+      "who wanted things —",
+      "wild, specific, embarrassing things.",
+      "",
+      "Who laughed too loudly.",
+      "Who dreamed in colors",
+      "no one else could see.",
+      "",
+      "Then the world got involved.",
+      "",
+      "Gentle at first.",
+      "Suggestions.",
+      "Corrections.",
+      "Expectations wrapped in love",
+      "so you couldn't refuse them",
+      "without feeling like a monster.",
+      "",
+      "And slowly —",
+      "so slowly you didn't notice —",
+      "you started editing yourself.",
+      "",
+      "First the dreams.",
+      "Then the voice.",
+      "Then the wanting.",
+      "",
+      "Until one day",
+      "you looked in the mirror",
+      "and saw exactly",
+      "what everyone needed you to be.",
+      "",
+      "Useful.",
+      "Quiet.",
+      "Grateful.",
+      "",
+      "And somewhere underneath all that —",
+      "buried under years",
+      "of being good,",
+      "being responsible,",
+      "being everything for everyone —",
+      "",
+      "something small",
+      "still breathes.",
+      "",
+      "This book is for that thing.",
+      "",
+      "Whatever it still is.",
+      "Whatever is left of it.",
+      "",
+      "This is the story of what they made of me —",
+      "and the part they couldn't reach."
+    ]
+  },
+  parts: [
+    {
+      roman: "I",
+      title: "The Shaping",
+      subtitle: "how the world began to mold you before you were old enough to resist",
+      color: "#8b5e3c",
+      poems: [
+        { num: "i", title: "Early", lines: ["Before I knew","what I was supposed to be —","","I just was.","","Loud.","Strange.","Unbothered.","","That didn't last long."] },
+        { num: "ii", title: "The First Correction", lines: ["I don't remember","the exact moment","someone first told me","to be different.","","I only remember","that I listened.","","That is the part","that still costs me."] },
+        { num: "iii", title: "Good Girl", lines: ["They called me good","when I was quiet.","","Good","when I didn't argue.","","Good","when I swallowed","what I actually felt","and smiled","over the wound.","","I learned early —","goodness","had nothing to do","with who I was.","","Only","with how little trouble","I caused."] },
+        { num: "iv", title: "Inheritance", lines: ["They handed me their fears","and called it wisdom.","","Their limitations","and called it love.","","Their unlived lives","and called it expectation.","","I accepted everything.","Held it like it was mine.","","It took years to realize","I had been carrying","their weight","in my own bones."] },
+        { num: "v", title: "Performance Review", lines: ["By age ten","I already knew","how to read a room.","","Who needed me smaller.","Who needed me softer.","Who needed me to disappear","just enough","to make them comfortable.","","I was very good at it.","","I am still","very good at it.","","That is not a compliment."] },
+        { num: "vi", title: "The Mold", lines: ["They didn't break me.","","That's the thing","nobody understands.","","They were gentle.","Patient.","Consistent.","","They simply","pressed","and pressed","and pressed —","","until I took","the shape","they needed.","","And called it","raising me right."] },
+        { num: "vii", title: "What I Gave Up", lines: ["I stopped painting at thirteen.","Stopped writing at fifteen.","Stopped singing in the shower at seventeen.","","Not because anyone said stop.","","Because I had learned","to see myself","through their eyes —","","and through their eyes","none of it","was serious enough","to survive."] },
+      ]
+    },
+    {
+      roman: "II",
+      title: "The Disappearing",
+      subtitle: "the erasure. so gradual you almost missed it happening",
+      color: "#5a4a6b",
+      poems: [
+        { num: "i", title: "Gradual", lines: ["I didn't disappear overnight.","","I disappeared","in small negotiations.","","Swallowing this opinion.","Abandoning that dream.","Laughing at the right moments.","Going quiet at the wrong ones.","","By the time I noticed —","there was almost nothing","left to notice."] },
+        { num: "ii", title: "The Shape of Absence", lines: ["Nobody saw me go.","","That is the cruelest part.","","I vanished","in plain sight —","in dinner conversations,","in family photographs,","in rooms full of people","who loved me","and had no idea","they were loving","a performance."] },
+        { num: "iii", title: "Shrinking", lines: ["I learned to take up","less space.","","Smaller opinions.","Shorter sentences.","Dreams folded down","to fit","inside what was allowed.","","I became","very easy","to be around.","","I became","very difficult","to find."] },
+        { num: "iv", title: "The Agreement", lines: ["At some point","I stopped fighting it.","","Not because I gave up —","but because","I forgot","there was something","worth fighting for.","","That is the moment","I am still","trying to forgive myself for."] },
+        { num: "v", title: "Fluent", lines: ["I became fluent","in other people's needs.","","Could read a room","before I entered it.","Could sense","what version of me","was required","and produce it","on demand.","","I lost my mother tongue.","The language of","what I actually wanted.","","Some days","I can't remember","a single word of it."] },
+        { num: "vi", title: "What Remained", lines: ["What remained","was functional.","","Showed up on time.","Answered messages.","Laughed convincingly.","Held it together","in public.","","What remained","was everything","they needed.","","Nothing","I recognized."] },
+        { num: "vii", title: "The Last Thing", lines: ["The last thing to go","was the anger.","","I had held it","like a proof —","that somewhere underneath","I still existed.","","Then one day","even that","went quiet.","","And I understood","for the first time","what truly lost","feels like.","","Not loud.","Not dramatic.","","Just —","still."] },
+        { num: "viii", title: "Useful", lines: ["I made myself useful","so they wouldn't notice","I had nothing left","to offer of myself.","","Busy hands.","Full schedule.","Always available.","","It is easy to hide","inside helpfulness.","","Nobody questions","a person","who is always","doing something","for someone else."] },
+        { num: "ix", title: "The Mirror Stopped Lying", lines: ["There was a period","I avoided mirrors.","","Not out of vanity —","but because","the person looking back","had that look.","","The one you see","in people","who have been","quietly enduring","for so long","they've forgotten","endurance","isn't living."] },
+        { num: "x", title: "Edited", lines: ["Every version of me","that came out","had been edited first.","","Too much here.","Too raw there.","This part —","nobody needs to see this part.","","I published only","the acceptable drafts.","","The original manuscript","sits untouched.","Growing yellowed.","Growing dust.","","Unread","even by me."] },
+        { num: "xi", title: "The Cost of Belonging", lines: ["I paid for every room","I was allowed into","with pieces of myself.","","A silenced opinion here.","An abandoned truth there.","","The entry fee was always","the same —","","be less","than you are","and we will let you stay.","","I paid it.","Every time.","I paid it."] },
+        { num: "xii", title: "Photographs", lines: ["I look at old photographs","searching for the moment","I started to go.","","The eyes give it away —","somewhere between twenty","and twenty-three","something behind them","quietly","switched off.","","Everyone said","I looked so mature.","","Nobody said","I looked so gone."] },
+        { num: "xiii", title: "What I Told Myself", lines: ["I told myself","this is just how it is.","","Everyone sacrifices.","Everyone adjusts.","Everyone carries things","they didn't choose.","","I told myself","I was not disappearing —","I was adapting.","","I was very good","at lying","to the one person","who knew the truth."] },
+      ]
+    },
+    {
+      roman: "III",
+      title: "The Hollow",
+      subtitle: "what is left when nothing is yours anymore",
+      color: "#3a4a5a",
+      poems: [
+        { num: "i", title: "Empty Hands", lines: ["I gave and gave","until giving","was the only thing","I knew how to do.","","Now someone asks","what I want","and I open my mouth","","and nothing","comes out.","","Not silence.","Something worse.","","The sound of a person","who has forgotten","they were allowed","to want anything","at all."] },
+        { num: "ii", title: "Hollow", lines: ["This is what hollow feels like —","","not pain exactly.","Not sadness exactly.","","More like","standing in a room","where something used to live","","and the walls","still hold","the shape of it","","but the thing itself","is long gone","and you can't remember","what it was called."] },
+        { num: "iii", title: "Functioning", lines: ["I function beautifully.","","Wake up.","Show up.","Perform.","Come home.","Repeat.","","Nobody would know.","That is the point.","That is also","the tragedy."] },
+        { num: "iv", title: "What Grief Looks Like From Inside", lines: ["It does not look","like crying.","","It looks like","answering emails.","","It looks like","making dinner.","","It looks like","laughing at something","on television","","while somewhere","deeper than thought","a person","is sitting in the dark","screaming","into a silence","so complete","even she","can't hear it."] },
+        { num: "v", title: "The Conversation I Never Have", lines: ["Someone asks how I am.","","I almost say it.","","The whole thing —","the exhaustion,","the hollowness,","the years of being","everything for everyone","until I became","nothing for myself.","","I almost say it.","","Instead I say","fine.","","And they nod","and move on","","and I understand","that was the right answer.","That was always","the right answer."] },
+        { num: "vi", title: "Inventory", lines: ["What is left:","","A body that shows up.","A face that manages.","A voice that knows","the right things to say.","","What is missing:","","The person","who used to live","behind all of that."] },
+        { num: "vii", title: "The Longest Loneliness", lines: ["The longest loneliness","is not being alone.","","It is being","surrounded by people","who need you —","","and knowing","that not one of them","is asking for you.","","Only for","what you provide.","Only for","the version of you","that serves them best."] },
+        { num: "viii", title: "Numb", lines: ["I used to feel everything","so deeply","it frightened people.","","Now I feel","the shape of feelings —","the outline,","the suggestion —","","but nothing","reaches the center anymore.","","I built the walls","too well.","","Now I am","safe inside them.","Now I am","trapped inside them.","","Both things.","Exactly the same wall."] },
+        { num: "ix", title: "What I Miss", lines: ["I miss wanting things.","","Not big things.","Just —","","the small electric feeling","of being excited","about something","that was entirely mine.","","A dream","nobody gave me.","A want","nobody approved.","","Something","that existed","only because","I existed.","","I miss that.","","I didn't know","to protect it","while I still had it."] },
+      ]
+    },
+    {
+      roman: "IV",
+      title: "The Ember",
+      subtitle: "the part of you they never quite reached",
+      color: "#7a3a2a",
+      poems: [
+        { num: "i", title: "Still", lines: ["Somewhere underneath","all of it —","","the shaping,","the shrinking,","the long hollow years —","","something","did not go.","","I don't know what to call it.","I only know","it is still there.","","Small.","Stubborn.","Furious at having been","so nearly extinguished."] },
+        { num: "ii", title: "The First Honest Thing", lines: ["One evening","I sat alone","and asked myself —","","what do you actually want?","","And for the first time","in longer than I can measure","I didn't perform an answer.","","I just","sat with the question.","","Let it be unanswered.","Let it be mine.","","That was the first","honest thing","I had done","in years.","","It felt like","pressing a bruise.","","It felt like","being alive."] },
+        { num: "iii", title: "Anger", lines: ["The ember came back","first as anger.","","Not at them.","At myself —","","for how long","I had agreed.","","For how fluently","I had participated","in my own disappearance.","","That anger","was the most alive","I had felt","in a decade.","","I held it carefully.","Like something","I could not afford","to lose again."] },
+        { num: "iv", title: "Small Acts", lines: ["I started small.","","Said no","to something minor.","Kept one opinion","I would have swallowed before.","Sat with discomfort","instead of smoothing it over","for someone else's sake.","","Nobody noticed.","","But I did.","","And that —","for the first time —","was enough."] },
+        { num: "v", title: "Reclaiming", lines: ["I don't know","who I am yet.","","The excavation","has barely begun.","","But I am","digging now —","through the layers","of who they needed,","who I performed,","who I pretended —","","looking for","the original thing.","","The one that existed","before the shaping.","","I don't know","what I'll find.","","I am going","anyway."] },
+        { num: "vi", title: "What Survives", lines: ["They took a great deal.","","Years. Dreams. The particular","brightness of a person","who hasn't yet learned","to dim themselves.","","But they did not take","everything.","","Something survives.","","Scarred.","Quieter than it once was.","But present.","","And presence —","I am learning —","is where everything","begins."] },
+        { num: "vii", title: "The Ember", lines: ["I will not tell you","it blazes now.","","It doesn't.","","It is small.","It is fragile.","Some days I am not sure","it is there at all.","","But I have stopped","letting other people","breathe on it.","","I have started","cupping my hands","around it —","","protecting it","the way I should have","from the beginning.","","The way nobody","taught me I was allowed to."] },
+        { num: "viii", title: "Not Yet — But Still", lines: ["I am not healed.","I am not whole.","I am not","who I might have been","if things had gone differently.","","But I am here.","","Still asking.","Still digging.","Still furious enough","to keep going.","","That is not nothing.","","In fact —","","right now —","that is everything."] },
+        { num: "ix", title: "The Last Line I Write for Myself", lines: ["This page —","this one right here —","","belongs to no one","but me.","","I wrote it","without asking permission.","Without editing it","for someone else's comfort.","Without wondering","if it was too much.","","It is too much.","","I am leaving it anyway.","","That is how I know","I am still in here.","","That is how I know","I am not done."] },
+      ]
+    }
+  ],
+  authorNote: [
+    "This book did not come from imagination.",
+    "",
+    "It came from the years I spent being everything everyone needed me to be — and the slow, painful realization that somewhere in all of that, I had stopped being anything to myself.",
+    "",
+    "I did not write this to be understood.",
+    "",
+    "I wrote it because the feeling was too heavy to keep carrying alone — and because I suspected I was not the only one carrying it.",
+    "",
+    "If you found yourself in these pages — in the shrinking, in the hollow, in the long exhaustion of performing okayness for a world that never stopped to ask — then you are not broken. You are not too sensitive. You are not too much or too little or too late.",
+    "",
+    "You are someone who felt everything deeply in a world that rewards feeling nothing.",
+    "",
+    "That is not a flaw. That is the most human thing there is.",
+    "",
+    "This book is not a cure. It is not a map back to yourself.",
+    "",
+    "It is simply proof — that someone else sat in the same darkness, wrote it down, and survived it.",
+    "",
+    "You are allowed to take up space. You are allowed to want things. You are allowed to stop disappearing for people who never noticed you were going.",
+    "",
+    "The ember is still there.",
+    "",
+    "I promise.",
+    "",
+    "— Sathwika Karampuri"
+  ]
+};
+
+function Particles() {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    let animId;
+    let particles = [];
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    resize();
+    window.addEventListener('resize', resize);
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.2,
+        vx: (Math.random() - 0.5) * 0.15,
+        vy: -Math.random() * 0.3 - 0.05,
+        o: Math.random() * 0.5 + 0.1,
+        life: Math.random()
+      });
+    }
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.life += 0.003;
+        if (p.y < -5 || p.life > 1) {
+          p.x = Math.random() * canvas.width;
+          p.y = canvas.height + 5;
+          p.life = 0;
+        }
+        const alpha = p.o * Math.sin(p.life * Math.PI);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(201,168,76,${alpha})`;
+        ctx.fill();
+      });
+      animId = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => { cancelAnimationFrame(animId); window.removeEventListener('resize', resize); };
+  }, []);
+  return <canvas ref={canvasRef} style={{ position:'fixed', top:0, left:0, pointerEvents:'none', zIndex:0, opacity:0.6 }} />;
+}
+
+function FadeIn({ children, delay = 0, style = {} }) {
+  const ref = useRef(null);
+  const [vis, setVis] = useState(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect(); } }, { threshold: 0.1 });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+  return (
+    <div ref={ref} style={{
+      opacity: vis ? 1 : 0,
+      transform: vis ? 'translateY(0)' : 'translateY(24px)',
+      transition: `opacity 1.2s ease ${delay}s, transform 1.2s ease ${delay}s`,
+      ...style
+    }}>{children}</div>
+  );
+}
+
+function Cover({ onEnter }) {
+  const [hov, setHov] = useState(false);
+  return (
+    <div style={{ minHeight:'100vh', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', position:'relative', zIndex:1, padding:'2rem', textAlign:'center' }}>
+      <FadeIn delay={0.3}>
+        <div style={{ fontSize:'0.85rem', letterSpacing:'0.3em', color:'#c9a84c', marginBottom:'3rem', textTransform:'uppercase' }}>a poetry collection</div>
+      </FadeIn>
+      <FadeIn delay={0.7}>
+        <h1 style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:'clamp(2.8rem,8vw,5.5rem)', fontWeight:300, lineHeight:1.1, letterSpacing:'0.02em', color:'#f5f0e8', marginBottom:'2rem' }}>
+          What They<br/>Made of Me
+        </h1>
+      </FadeIn>
+      <FadeIn delay={1.1}>
+        <div style={{ width:'60px', height:'1px', background:'linear-gradient(to right, transparent, #c9a84c, transparent)', margin:'0 auto 2rem' }} />
+      </FadeIn>
+      <FadeIn delay={1.3}>
+        <div style={{ fontSize:'1.1rem', fontStyle:'italic', color:'#9a9088', letterSpacing:'0.1em', marginBottom:'4rem' }}>Sathwika Karampuri</div>
+      </FadeIn>
+      <FadeIn delay={1.7}>
+        <button
+          onClick={onEnter}
+          onMouseEnter={() => setHov(true)}
+          onMouseLeave={() => setHov(false)}
+          style={{
+            background:'transparent',
+            border:`1px solid ${hov ? '#c9a84c' : 'rgba(201,168,76,0.35)'}`,
+            color: hov ? '#c9a84c' : '#9a9088',
+            padding:'0.9rem 2.8rem',
+            fontFamily:"'Cormorant Garamond', serif",
+            fontSize:'0.95rem',
+            letterSpacing:'0.25em',
+            textTransform:'uppercase',
+            cursor:'pointer',
+            transition:'all 0.4s ease',
+            transform: hov ? 'translateY(-2px)' : 'none',
+          }}
+        >Open the Book</button>
+      </FadeIn>
+    </div>
+  );
+}
+
+function Poem({ poem, partColor, isActive }) {
+  const [revealed, setRevealed] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!isActive) return;
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setRevealed(true); }, { threshold: 0.15 });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [isActive]);
+
+  return (
+    <div ref={ref} style={{ marginBottom:'5rem', paddingBottom:'3rem', borderBottom:'1px solid rgba(255,255,255,0.05)' }}>
+      <div style={{ opacity: revealed ? 1 : 0, transition:'opacity 0.6s ease', marginBottom:'0.4rem' }}>
+        <span style={{ fontSize:'0.75rem', letterSpacing:'0.3em', color: partColor, fontStyle:'italic' }}>{poem.num}.</span>
+      </div>
+      <div style={{ opacity: revealed ? 1 : 0, transform: revealed ? 'none' : 'translateX(-8px)', transition:'all 0.8s ease 0.1s', marginBottom:'2rem' }}>
+        <h3 style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:'1.35rem', fontWeight:400, color:'#e8e0d4', letterSpacing:'0.05em' }}>{poem.title}</h3>
+      </div>
+      <div>
+        {poem.lines.map((line, i) => (
+          <div key={i} style={{
+            opacity: revealed ? 1 : 0,
+            transform: revealed ? 'none' : 'translateY(6px)',
+            transition: `all 0.7s ease ${0.15 + i * 0.04}s`,
+            minHeight: line === '' ? '1rem' : undefined,
+          }}>
+            {line === '' ? <br/> : (
+                  <p className="poem-line">{line}</p>
+                )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PartSection({ part, isActive, onNavigate }) {
+  const [open, setOpen] = useState(false);
+  const [hov, setHov] = useState(false);
+  return (
+    <div style={{ marginBottom:'1.5rem' }}>
+      <div
+        onClick={() => setOpen(o => !o)}
+        onMouseEnter={() => setHov(true)}
+        onMouseLeave={() => setHov(false)}
+        style={{ display:'flex', alignItems:'center', gap:'1rem', padding:'1rem 1.25rem', cursor:'pointer', borderLeft:`2px solid ${hov || open ? part.color : 'rgba(255,255,255,0.08)'}`, transition:'all 0.3s ease', background: open ? 'rgba(255,255,255,0.03)' : 'transparent' }}
+      >
+        <span style={{ fontSize:'0.7rem', letterSpacing:'0.25em', color: part.color, minWidth:'1.5rem' }}>{part.roman}</span>
+        <span style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:'1rem', color: hov || open ? '#f5f0e8' : '#9a9088', transition:'color 0.3s', flex:1 }}>{part.title}</span>
+        <span style={{ fontSize:'0.65rem', color:'#6b6560', transition:'transform 0.3s', transform: open ? 'rotate(90deg)' : 'none' }}>▶</span>
+      </div>
+      {open && (
+        <div style={{ paddingLeft:'1rem', paddingTop:'0.5rem' }}>
+          {part.poems.map((poem, i) => (
+            <div
+              key={i}
+              style={{ padding:'0.6rem 1rem', fontSize:'0.85rem', fontStyle:'italic', color:'#6b6560', cursor:'pointer', transition:'color 0.2s' }}
+              onClick={() => {
+                const el = document.getElementById(`poem-${part.roman}-${i}`);
+                if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
+              }}
+              onMouseEnter={e => e.currentTarget.style.color='#c9a84c'}
+              onMouseLeave={e => e.currentTarget.style.color='#6b6560'}
+            >
+              {poem.num}. {poem.title}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BookPage({ onBack }) {
+  const [active, setActive] = useState('dedication');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const navigate = (id) => { setActive(id); setSidebarOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  const pages = [
+    { id:'dedication', label:'Dedication' },
+    { id:'opening', label:'Opening' },
+    ...BOOK.parts.map(p => ({ id:`part-${p.roman}`, label:`${p.roman}. ${p.title}` })),
+    { id:'author-note', label:"Author's Note" }
+  ];
+
+  return (
+    <div style={{ display:'flex', minHeight:'100vh', position:'relative' }}>
+      {/* Sidebar overlay — tap outside to close on mobile */}
+      <div className={`sidebar-overlay${sidebarOpen ? ' visible' : ''}`} onClick={() => setSidebarOpen(false)} />
+
+      {/* Sidebar toggle */}
+      <button
+        onClick={() => setSidebarOpen(o => !o)}
+        style={{ position:'fixed', top:'1.2rem', left:'1.2rem', zIndex:100, background:'transparent', border:'1px solid rgba(201,168,76,0.3)', color:'#c9a84c', width:'36px', height:'36px', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'1rem', transition:'all 0.3s' }}
+      >{sidebarOpen ? '✕' : '☰'}</button>
+
+      {/* Back button */}
+      <button
+        onClick={onBack}
+        style={{ position:'fixed', top:'1.35rem', right:'1.2rem', zIndex:100, background:'transparent', border:'none', color:'#6b6560', cursor:'pointer', fontFamily:"'Cormorant Garamond', serif", fontSize:'0.82rem', letterSpacing:'0.15em', transition:'color 0.3s' }}
+        onMouseEnter={e => e.currentTarget.style.color='#c9a84c'}
+        onMouseLeave={e => e.currentTarget.style.color='#6b6560'}
+      >cover</button>
+
+      {/* Sidebar */}
+      <div style={{
+        position:'fixed', top:0, left:0, height:'100vh', width:'min(280px, 85vw)',
+        background:'rgba(8,6,4,0.98)',
+        borderRight:'1px solid rgba(255,255,255,0.06)',
+        zIndex:95, overflowY:'auto',
+        transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
+        transition:'transform 0.4s cubic-bezier(0.4,0,0.2,1)',
+        padding:'5rem 0 2rem',
+      }}>
+        <div style={{ padding:'0 1.5rem 2rem', borderBottom:'1px solid rgba(255,255,255,0.06)' }}>
+          <div style={{ fontSize:'0.7rem', letterSpacing:'0.25em', color:'#c9a84c', marginBottom:'0.5rem', textTransform:'uppercase' }}>Contents</div>
+          <div style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:'1.05rem', color:'#f5f0e8', fontStyle:'italic' }}>What They Made of Me</div>
+        </div>
+        <div style={{ padding:'1.5rem 0' }}>
+          {['dedication','opening'].map(id => (
+            <div key={id} onClick={() => navigate(id)}
+              style={{ padding:'0.75rem 1.5rem', cursor:'pointer', fontFamily:"'Cormorant Garamond', serif", fontSize:'0.9rem', fontStyle:'italic', color: active === id ? '#c9a84c' : '#6b6560', borderLeft:`2px solid ${active === id ? '#c9a84c' : 'transparent'}`, transition:'all 0.25s' }}>
+              {id === 'dedication' ? 'Dedication' : '— an opening —'}
+            </div>
+          ))}
+          {BOOK.parts.map(part => (
+            <PartSection key={part.roman} part={part} isActive={active === `part-${part.roman}`} onNavigate={navigate} />
+          ))}
+          <div onClick={() => navigate('author-note')}
+            style={{ padding:'0.75rem 1.5rem', cursor:'pointer', fontFamily:"'Cormorant Garamond', serif", fontSize:'0.9rem', fontStyle:'italic', color: active === 'author-note' ? '#c9a84c' : '#6b6560', borderLeft:`2px solid ${active === 'author-note' ? '#c9a84c' : 'transparent'}`, transition:'all 0.25s' }}>
+            Author's Note
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="main-content">
+
+        {/* Nav pills */}
+        <div className="nav-pills">
+          {pages.map(p => (
+            <button key={p.id} onClick={() => navigate(p.id)} className={`nav-pill${active === p.id ? ' active' : ''}`}>{p.label}</button>
+          ))}
+        </div>
+
+        {/* DEDICATION */}
+        {active === 'dedication' && (
+          <div style={{ textAlign:'center', padding:'4rem 0' }}>
+            <FadeIn><div style={{ width:'40px', height:'1px', background:'linear-gradient(to right,transparent,#c9a84c,transparent)', margin:'0 auto 3rem' }} /></FadeIn>
+            {BOOK.dedication.lines.map((line, i) => (
+              <FadeIn key={i} delay={i * 0.06}>
+                {line === '' ? <div style={{ height:'1.2rem' }} /> : (
+                  <p style={{ fontFamily:"'EB Garamond', Georgia, serif", fontSize:'1.05rem', lineHeight:2, color:'#9a9088', fontStyle:'italic' }}>{line}</p>
+                )}
+              </FadeIn>
+            ))}
+            <FadeIn delay={1.2}><div style={{ width:'40px', height:'1px', background:'linear-gradient(to right,transparent,#c9a84c,transparent)', margin:'3rem auto 0' }} /></FadeIn>
+          </div>
+        )}
+
+        {/* OPENING */}
+        {active === 'opening' && (
+          <div style={{ padding:'2rem 0' }}>
+            <FadeIn>
+              <div style={{ textAlign:'center', marginBottom:'3rem' }}>
+                <div style={{ fontSize:'0.8rem', letterSpacing:'0.3em', color:'#6b6560', fontStyle:'italic', marginBottom:'1.5rem' }}>{BOOK.opening.label}</div>
+                <div style={{ width:'40px', height:'1px', background:'linear-gradient(to right,transparent,#c9a84c,transparent)', margin:'0 auto' }} />
+              </div>
+            </FadeIn>
+            {BOOK.opening.lines.map((line, i) => (
+              <FadeIn key={i} delay={i * 0.035}>
+                {line === '' ? <div style={{ height:'1rem' }} /> : (
+                  <p style={{ fontFamily:"'EB Garamond', Georgia, serif", fontSize:'1.1rem', lineHeight:2, color:'#c8bfb4', fontStyle:'italic', paddingLeft:'1.5rem' }}>{line}</p>
+                )}
+              </FadeIn>
+            ))}
+          </div>
+        )}
+
+        {/* PARTS */}
+        {BOOK.parts.map(part => active === `part-${part.roman}` && (
+          <div key={part.roman} style={{ padding:'2rem 0' }}>
+            <FadeIn>
+              <div style={{ marginBottom:'4rem', paddingBottom:'2.5rem', borderBottom:'1px solid rgba(255,255,255,0.06)' }}>
+                <div style={{ fontSize:'0.7rem', letterSpacing:'0.4em', color: part.color, marginBottom:'1rem', textTransform:'uppercase' }}>Part {part.roman}</div>
+                <h2 style={{ fontFamily:"'Cormorant Garamond', serif", fontSize:'clamp(2rem,5vw,3rem)', fontWeight:300, color:'#f5f0e8', marginBottom:'1rem', letterSpacing:'0.02em' }}>{part.title}</h2>
+                <p style={{ fontFamily:"'EB Garamond', Georgia, serif", fontSize:'0.95rem', fontStyle:'italic', color:'#6b6560', letterSpacing:'0.05em' }}>{part.subtitle}</p>
+                <div style={{ width:'40px', height:'1px', background:`linear-gradient(to right,transparent,${part.color},transparent)`, marginTop:'1.5rem' }} />
+              </div>
+            </FadeIn>
+            {part.poems.map((poem, i) => (
+              <div id={`poem-${part.roman}-${i}`} key={i}>
+                <Poem poem={poem} partColor={part.color} isActive={true} />
+              </div>
+            ))}
+          </div>
+        ))}
+
+        {/* AUTHOR NOTE */}
+        {active === 'author-note' && (
+          <div style={{ padding:'2rem 0' }}>
+            <FadeIn>
+              <div style={{ marginBottom:'3rem' }}>
+                <div style={{ fontSize:'0.7rem', letterSpacing:'0.35em', color:'#c9a84c', marginBottom:'1rem', textTransform:'uppercase' }}>A Note from the Author</div>
+                <div style={{ width:'40px', height:'1px', background:'linear-gradient(to right,transparent,#c9a84c,transparent)' }} />
+              </div>
+            </FadeIn>
+            {BOOK.authorNote.map((line, i) => (
+              <FadeIn key={i} delay={i * 0.05}>
+                {line === '' ? <div style={{ height:'1rem' }} /> : (
+                  <p style={{
+                    fontFamily:"'EB Garamond', Georgia, serif",
+                    fontSize: line.startsWith('—') ? '1rem' : '1.05rem',
+                    lineHeight:1.9,
+                    color: line.startsWith('—') ? '#c9a84c' : '#c8bfb4',
+                    fontStyle: line.startsWith('—') ? 'italic' : 'normal',
+                    marginBottom:'0.25rem',
+                    fontWeight: line === 'The ember is still there.' ? 500 : 400
+                  }}>{line}</p>
+                )}
+              </FadeIn>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [page, setPage] = useState('cover');
+  return (
+    <div style={{ position:'relative', minHeight:'100vh' }}>
+      <Particles />
+      <div style={{ position:'relative', zIndex:1 }}>
+        {page === 'cover'
+          ? <Cover onEnter={() => setPage('book')} />
+          : <BookPage onBack={() => setPage('cover')} />
+        }
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
